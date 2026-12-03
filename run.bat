@@ -1,0 +1,1 @@
+pwsh -ExecutionPolicy Bypass -File .\scripts\start-backend-frontend.ps1

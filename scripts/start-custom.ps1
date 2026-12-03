@@ -1,0 +1,36 @@
+<#
+.SYNOPSIS
+    Start JiuwenSwarm with custom ports and isolated data directory.
+.DESCRIPTION
+    Launches the backend + frontend from local source code using custom port
+    assignments and a separate data directory, so it does NOT collide with any
+    existing default JiuwenSwarm/WorkSwarm installation (~/.jiuwenswarm).
+.EXAMPLE
+    .\start-custom.ps1
+    .\start-custom.ps1 debug
+#>
+
+$ErrorActionPreference = "Stop"
+
+# --- Data directory isolation ---
+# Redirect ALL workspace data to a separate directory (NOT ~/.jiuwenswarm)
+$env:JIUWENSWARM_DATA_DIR = "C:\JiuwenSrc\.jiuwenswarm-data"
+
+# --- Custom ports — all offset from defaults to avoid conflicts ---
+$env:JIUWENSWARM_AGENT_SERVER_PORT = "28092"
+$env:JIUWENSWARM_WEB_PORT = "29000"
+$env:JIUWENSWARM_GATEWAY_PORT = "29001"
+$env:JIUWENSWARM_FRONTEND_PORT = "6173"
+$env:LOCAL_OPENAI_PROXY_PORT = "19527"
+
+Write-Host "Starting JiuwenSwarm (local source, isolated)" -ForegroundColor Cyan
+Write-Host "  Data dir:       C:\JiuwenSrc\.jiuwenswarm-data" -ForegroundColor Yellow
+Write-Host "  Frontend:       http://localhost:6173" -ForegroundColor Green
+Write-Host "  Web (WS/API):   ws://localhost:29000" -ForegroundColor Green
+Write-Host "  Agent Server:   http://localhost:28092" -ForegroundColor Green
+Write-Host "  Gateway:        http://localhost:29001" -ForegroundColor Green
+Write-Host "  OpenAI Proxy:   http://localhost:19527" -ForegroundColor Green
+Write-Host ""
+
+Set-Location C:\JiuwenSrc\jiuwenswarm
+jiuwenswarm-start $args
