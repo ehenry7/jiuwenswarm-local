@@ -15,7 +15,7 @@
     'web'  = web channel only (WebSocket server)
 .PARAMETER Background
     Accepted for compatibility; services always run detached with their logs in
-    C:\JiuwenSrc\scripts\logs\ (they are never attached to this window's console).
+    <repo>\scripts\logs\ (they are never attached to this window's console).
 .EXAMPLE
     .\start-backend-frontend.ps1
     .\start-backend-frontend.ps1 -Mode dev
@@ -30,12 +30,19 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# --- Paths ---
-$JiuwenSrc     = "C:\JiuwenSrc"
-$RepoRoot      = "$JiuwenSrc\jiuwenswarm"
-$FrontendDir   = "$RepoRoot\jiuwenswarm\channels\web\frontend"
-$LogDir        = "$JiuwenSrc\scripts\logs"
-$DataDir       = "$JiuwenSrc\.jiuwenswarm-data"
+# --- Paths (resolved from this script's own location — no hard-coded folders) ---
+# $ScriptsDir is <repo>\scripts, so the repo root is its parent. Logs and the
+# isolated data dir live inside the repo, so a clone works wherever it sits.
+$ScriptsDir    = $PSScriptRoot
+$RepoRoot      = Split-Path -Parent $ScriptsDir
+$JiuwenSrc     = $RepoRoot
+$FrontendDir   = Join-Path $RepoRoot 'jiuwenswarm\channels\web\frontend'
+$LogDir        = Join-Path $ScriptsDir 'logs'
+$DataDir       = Join-Path $RepoRoot '.jiuwenswarm-data'
+
+# --- Python interpreter (prefer the repo's .venv created by 'uv sync') ---
+$PythonExe = Join-Path $RepoRoot '.venv\Scripts\python.exe'
+if (-not (Test-Path $PythonExe)) { $PythonExe = 'python' }
 
 # --- Create log dir ---
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -126,7 +133,7 @@ $processes = @()
 # --- Start backend (agent server) ---
 if ($Mode -in @('dev','all','app')) {
     $backendLog = "$LogDir\backend_$ts.log"
-    $backendCmd = @('python', '-m', 'jiuwenswarm.app')
+    $backendCmd = @($PythonExe, '-m', 'jiuwenswarm.app')
     $proc = Start-JiuwenProcess -Name 'Backend (agent server)' -Command $backendCmd -WorkingDir $RepoRoot -LogFile $backendLog
     $processes += [PSCustomObject]@{ Name='Backend'; PID=$proc.Id; Log=$backendLog }
     Write-Host "  Backend PID: $($proc.Id)" -ForegroundColor Green
@@ -135,7 +142,7 @@ if ($Mode -in @('dev','all','app')) {
 # --- Start web channel (for 'all' mode — WebSocket server, no Vite) ---
 if ($Mode -eq 'all') {
     $webLog = "$LogDir\webchannel_$ts.log"
-    $webCmd = @('python', '-m', 'jiuwenswarm.channels.web.app_web')
+    $webCmd = @($PythonExe, '-m', 'jiuwenswarm.channels.web.app_web')
     $proc = Start-JiuwenProcess -Name 'Web Channel (WebSocket)' -Command $webCmd -WorkingDir $RepoRoot -LogFile $webLog
     $processes += [PSCustomObject]@{ Name='WebChannel'; PID=$proc.Id; Log=$webLog }
     Write-Host "  Web Channel PID: $($proc.Id)" -ForegroundColor Green
@@ -154,7 +161,7 @@ if ($Mode -eq 'dev') {
 # --- Start web channel only ---
 if ($Mode -eq 'web') {
     $webLog = "$LogDir\webchannel_$ts.log"
-    $webCmd = @('python', '-m', 'jiuwenswarm.channels.web.app_web')
+    $webCmd = @($PythonExe, '-m', 'jiuwenswarm.channels.web.app_web')
     $proc = Start-JiuwenProcess -Name 'Web Channel (WebSocket)' -Command $webCmd -WorkingDir $RepoRoot -LogFile $webLog
     $processes += [PSCustomObject]@{ Name='WebChannel'; PID=$proc.Id; Log=$webLog }
     Write-Host "  Web Channel PID: $($proc.Id)" -ForegroundColor Green
@@ -172,7 +179,7 @@ foreach ($p in $processes) {
     Write-Host "  $($p.Name): tail -f $($p.Log)" -ForegroundColor DarkGray
 }
 Write-Host ""
-Write-Host "To stop: powershell -File $JiuwenSrc\scripts\stop.ps1" -ForegroundColor Yellow
+Write-Host "To stop: powershell -File $ScriptsDir\stop.ps1" -ForegroundColor Yellow
 Write-Host "Or kill PIDs: $($processes.PID -join ', ')" -ForegroundColor DarkGray
 
 # --- Wait for services to come up ---
@@ -260,7 +267,7 @@ if (-not $Background) {
         # --disable-extensions prevents browser extensions (React DevTools, ad
         #   blockers, translators) from injecting DOM nodes that cause React's
         #   reconciler to throw "insertBefore: node is not a child of this node"
-        $appDir = "$JiuwenSrc\scripts\chrome-app-profile"
+        $appDir = Join-Path $ScriptsDir 'chrome-app-profile'
         Start-Process -FilePath $chromeExe -ArgumentList "--app=$frontendUrl", "--user-data-dir=$appDir", "--window-size=1400,900", "--disable-extensions"
         Write-Host "  Chrome opened: $frontendUrl (extensions disabled)" -ForegroundColor Green
     } else {

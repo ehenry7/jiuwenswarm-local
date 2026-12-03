@@ -1,5 +1,7 @@
 # ZCode 工作区
 .zcode/
+.jiuwenswarm-data/
+scripts/chrome-app-profile/
 
 # Python
 __pycache__/

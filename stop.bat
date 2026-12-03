@@ -1,1 +1,1 @@
-pwsh -ExecutionPolicy Bypass -File .\scripts\stop.ps1
+pwsh -ExecutionPolicy Bypass -File "%~dp0scripts\stop.ps1"
