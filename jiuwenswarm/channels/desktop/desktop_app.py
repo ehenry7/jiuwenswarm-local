@@ -35,6 +35,7 @@ import webview
 
 from jiuwenswarm.common._build_config import (
     APP_BUNDLE_NAME,
+    APP_FULL_NAME,
     BUNDLE_IDENTIFIER,
     DISPLAY_NAME,
     EXECUTABLE_NAME,
@@ -3796,7 +3797,11 @@ def _kill_process_tree(process: subprocess.Popen[bytes]) -> None:
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=f"Launch {DISPLAY_NAME} desktop window.")
-    parser.add_argument("--title", default=DISPLAY_NAME, help="Desktop window title.")
+    parser.add_argument(
+        "--title",
+        default=APP_FULL_NAME,
+        help="Desktop window title (defaults to '<display name> <version>').",
+    )
     parser.add_argument("--width", type=int, default=1440, help="Initial window width.")
     parser.add_argument(
         "--height", type=int, default=960, help="Initial window height."
