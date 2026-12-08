@@ -1,0 +1,51 @@
+.connector-market-icon-btn {
+  position: relative;
+}
+
+/* Match the expert catalog's pill-shaped text action. */
+.connector-market-card-install {
+  min-width: 56px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--color-text-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-text-strong);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.page-card:hover .connector-market-card-install,
+.page-card:focus-within .connector-market-card-install {
+  opacity: 1;
+}
+.connector-market-card-install:hover {
+  border-color: var(--color-text-primary);
+  background: var(--color-text-primary);
+}
+@media (hover: none) {
+  .connector-market-card-install { opacity: 1; }
+}
+
+.connector-market-card-install:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.ui-dialog.system-plugin-readme-dialog {
+  width: min(860px, calc(100vw - 32px));
+  /* The body owns scrolling; a scrolling <dialog> would add a second bar. */
+  overflow: hidden;
+}
+
+.ui-dialog.system-plugin-preview-dialog {
+  width: min(1040px, calc(100vw - 32px));
+  overflow: hidden;
+}
+
+.ui-dialog.system-plugin-uninstall-fallback-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.system-plugin-dialog-body {
+  /* Match the dialog content box so only the inner pane scrolls. */
+  max-height: calc(min(760px, 100vh - 32px) - 2px);
+}

@@ -1,0 +1,8 @@
+id: model-setup
+name: Model Setup
+version: 1.0.0
+description: Custom endpoint model catalog lookup for bulk model installation
+author: jiuwenswarm
+min_jiuwenswarm_version: "0.2.10"
+package_type: application
+dependencies: {}
