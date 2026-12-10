@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "session_groups": [
+    {
+      "id": "consultant",
+      "mode": "agent",
+      "session_description": "The reviewing session. Reused across reviews so it remembers the conversation; deleted when the app instance stops.",
+      "roles": [
+        {
+          "id": "consultant",
+          "name": "Code Consultant",
+          "description": "Reads the facts the app collected and returns a verdict, findings and next actions as structured JSON.",
+          "avatar": "assets/app-icon.png"
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "mode": "agent",
+      "session_description": "Only used when 'second opinion' is enabled. Gets the same facts plus the draft, and lists corrections.",
+      "roles": [
+        {
+          "id": "critic",
+          "name": "Skeptical Reviewer",
+          "description": "Checks the consultant's draft against the facts and flags unsupported claims, wrong conclusions and omissions.",
+          "avatar": "assets/app-icon.png"
+        }
+      ]
+    }
+  ]
+}
