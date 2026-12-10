@@ -949,6 +949,11 @@
       "highlightColor": "Text selection highlight",
       "highlightColorDescription": "Choose the color used when selecting text. Especially useful on RDP where the default subtle highlight is nearly invisible.",
       "highlightCustom": "Custom",
+      "marketplaceTranslation": "Marketplace translation",
+      "marketplaceTranslationDescription": "Translate Chinese titles and descriptions in Skills, Connectors, Experts and Apps. Translations are cached locally; identifiers, versions and links are never changed.",
+      "marketplaceTranslationManual": "Translate on demand (show button)",
+      "marketplaceTranslationAuto": "Translate automatically",
+      "marketplaceTranslationOff": "Never translate",
       "highlightDark": "Dark",
       "highlightFg": "Text color",
       "highlightGreen": "Green",
@@ -8627,5 +8632,12 @@
     "summary": {
       "quotaExpand": "Requested quota {{size}}"
     }
+  },
+  "marketplaceTranslate": {
+    "translate": "Translate",
+    "showOriginal": "Show original",
+    "translating": "Translating…",
+    "failed": "Translation unavailable",
+    "noModel": "Configure a model to enable translation"
   }
 }

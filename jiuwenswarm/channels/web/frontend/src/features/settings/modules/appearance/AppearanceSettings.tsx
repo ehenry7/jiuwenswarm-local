@@ -8,6 +8,7 @@ import {
   clearAppearancePreferences,
   defaultAppearancePreferences,
   FONT_SCALE_STEPS,
+  normalizeMarketplaceTranslation,
   readAppearancePreferences,
   saveAppearancePreferences,
   type AppearancePreferences,
@@ -177,6 +178,28 @@ export function AppearanceSettingsPanel({ disabled }: SettingsCustomItemProps) {
           onChange={(value) => setDraft((prev) => ({ ...prev, fontScale: Number(value) }))}
           disabled={disabled}
           data-testid="appearance-font-size-select"
+        />
+      </SettingRow>
+
+      <SettingRow
+        title={t('settingsPanel.appearance.marketplaceTranslation')}
+        description={t('settingsPanel.appearance.marketplaceTranslationDescription')}
+      >
+        <Select
+          value={draft.marketplaceTranslation}
+          options={[
+            { value: 'manual', label: t('settingsPanel.appearance.marketplaceTranslationManual') },
+            { value: 'auto', label: t('settingsPanel.appearance.marketplaceTranslationAuto') },
+            { value: 'off', label: t('settingsPanel.appearance.marketplaceTranslationOff') },
+          ]}
+          onChange={(value) =>
+            setDraft((prev) => ({
+              ...prev,
+              marketplaceTranslation: normalizeMarketplaceTranslation(value, prev.marketplaceTranslation),
+            }))
+          }
+          disabled={disabled}
+          data-testid="appearance-marketplace-translation-select"
         />
       </SettingRow>
 

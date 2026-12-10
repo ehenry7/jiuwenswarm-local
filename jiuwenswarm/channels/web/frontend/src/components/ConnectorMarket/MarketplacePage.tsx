@@ -34,6 +34,7 @@ import {
 import { useClickOutside } from './useClickOutside';
 import { usePendingConnectorFlow, PendingConnectorModals } from './usePendingConnectorFlow';
 import { PageToolbarSearch, PageHeader, CategoryTabs, Tabs, EmptyState } from '../ui';
+import { MarketplaceTranslateToggle } from '../../features/marketplaceTranslation/MarketplaceTranslateToggle';
 import { OfficeSuiteCard } from '../../features/officeAddins/OfficeSuite';
 import {
   SUITE_CATEGORY,
@@ -703,6 +704,7 @@ export function MarketplacePage({
           </div>
 
           <div className="flex items-center gap-3">
+            <MarketplaceTranslateToggle />
             <InstallationFilterSelect value={installationFilter} onChange={setInstallationFilter} />
             <PageToolbarSearch
               wrapperTestId="connector-market-search"

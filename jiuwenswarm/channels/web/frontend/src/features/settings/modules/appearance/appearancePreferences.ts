@@ -60,6 +60,29 @@ export interface AppearancePreferences {
   selectionBg: string;
   /** 文本选中高亮文字色。空串表示使用白色。 */
   selectionFg: string;
+  /**
+   * 市场翻译：`off` 关闭；`manual` 显示“翻译”按钮按需翻译；`auto` 打开市场时自动翻译。
+   */
+  marketplaceTranslation: MarketplaceTranslationMode;
+}
+
+export type MarketplaceTranslationMode = 'off' | 'manual' | 'auto';
+
+/** 市场翻译模式的合法取值，供 UI 与读取归一化共用。 */
+export const MARKETPLACE_TRANSLATION_MODES: readonly MarketplaceTranslationMode[] = [
+  'off',
+  'manual',
+  'auto',
+];
+
+/** 把存储里的任意值收敛为合法模式；无法识别时回落 default。 */
+export function normalizeMarketplaceTranslation(
+  value: unknown,
+  fallback: MarketplaceTranslationMode = 'manual',
+): MarketplaceTranslationMode {
+  return typeof value === 'string' && (MARKETPLACE_TRANSLATION_MODES as readonly string[]).includes(value)
+    ? (value as MarketplaceTranslationMode)
+    : fallback;
 }
 
 export const defaultAppearancePreferences: AppearancePreferences = {
@@ -70,6 +93,7 @@ export const defaultAppearancePreferences: AppearancePreferences = {
   codeFontCustom: '',
   selectionBg: '#2563eb',
   selectionFg: '#ffffff',
+  marketplaceTranslation: 'manual',
 };
 
 /** 界面字体预设；`default` 为 null 表示沿用主题默认字体栈。 */
@@ -191,6 +215,7 @@ export function readAppearancePreferences(storage: AppearanceStorageLike | null)
       codeFontCustom: text(record.codeFontCustom),
       selectionBg: text(record.selectionBg) || defaultAppearancePreferences.selectionBg,
       selectionFg: text(record.selectionFg) || defaultAppearancePreferences.selectionFg,
+      marketplaceTranslation: normalizeMarketplaceTranslation(record.marketplaceTranslation),
     };
   } catch {
     return { ...defaultAppearancePreferences };

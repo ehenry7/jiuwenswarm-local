@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import { webRequest } from '../../services/webClient';
 import { openAssetPublish } from '../../features/assetPublishEvents';
 import { matchesAssetName } from '../../features/assetNameSearch';
+import { useMarketplaceTranslation } from '../../features/marketplaceTranslation/useMarketplaceTranslation';
 import { Pagination } from '../common/Pagination';
 import { EntityHeader, type EntityHeaderTagItem } from '../ui/EntityHeader/EntityHeader';
 import { PageCard } from '../ui/PageCard/PageCard';
@@ -292,12 +293,17 @@ function MarketAppDetailPage({ item, detailState, onBack }: {
   onBack: () => void;
 }) {
   const { t } = useTranslation();
+  const translation = useMarketplaceTranslation([
+    item.display_name,
+    item.short_desc,
+    detailState?.detail?.detail_desc ?? '',
+  ]);
   return (
     <DetailPageShell backLabel={t('appMarket.backToMarket')} onBack={onBack}>
       <EntityHeader
         variant="card"
-        avatar={{ name: item.display_name, iconUrl: item.icon_uri }}
-        title={item.display_name}
+        avatar={{ name: translation.t(item.display_name), iconUrl: item.icon_uri }}
+        title={translation.t(item.display_name)}
         tags={[`v${item.public_latest_version}`, ...(item.installed ? [t('appMarket.installedBadge')] : [])]}
       />
       {detailState?.state === 'loading' || !detailState ? (
@@ -307,7 +313,7 @@ function MarketAppDetailPage({ item, detailState, onBack }: {
       ) : detailState.detail ? (
         <>
           {detailState.detail.detail_desc || item.short_desc ? (
-            <p className="app-market-detail__description">{detailState.detail.detail_desc || item.short_desc}</p>
+            <p className="app-market-detail__description">{translation.t(detailState.detail.detail_desc || item.short_desc)}</p>
           ) : null}
           <dl className="app-market-detail__grid">
             <DetailRow label={t('appMarket.detail.version')} value={`v${detailState.detail.version || item.public_latest_version}`} />
@@ -367,6 +373,10 @@ export function AppMarketPanel({
   const [marketTotal, setMarketTotal] = useState(0);
   const marketRevision = useRef(0);
   const [marketApps, setMarketApps] = useState<MarketAppInfo[]>([]);
+  // Display metadata only: identifiers, versions and links stay verbatim.
+  const appTranslation = useMarketplaceTranslation(
+    marketApps.flatMap((app) => [app.display_name, app.short_desc ?? '']),
+  );
   const [marketState, setMarketState] = useState<LoadState>('loading');
   const [installJob, setInstallJob] = useState<{ jobId: string; assetId: string; phase: string } | null>(null);
   const [installingAsset, setInstallingAsset] = useState('');
@@ -1333,14 +1343,14 @@ export function AppMarketPanel({
                 <PageCard
                   key={item.asset_id}
                   testId="app-market-market-card"
-                  avatar={{ name: item.display_name, iconUrl: item.icon_uri }}
-                  title={item.display_name}
+                  avatar={{ name: appTranslation.t(item.display_name), iconUrl: item.icon_uri }}
+                  title={appTranslation.t(item.display_name)}
                   label={[
                     `v${item.public_latest_version}`,
                     ...(item.installed ? [t('appMarket.installedBadge')] : []),
                     ...(item.installed && item.work_dir_missing ? [t('appMarket.workDirMissing')] : []),
                   ]}
-                  description={item.short_desc}
+                  description={appTranslation.t(item.short_desc)}
                   onClick={() => void openMarketDetail(item)}
                   actionSlot={
                     <div className="app-market-card-actions" onClick={(event) => event.stopPropagation()}>

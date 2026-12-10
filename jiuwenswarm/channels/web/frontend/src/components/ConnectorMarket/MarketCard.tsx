@@ -4,6 +4,7 @@ import { Loader2, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageCard } from '../ui';
 import { useAdaptiveTooltip } from '../../hooks/useAdaptiveTooltip';
+import { useMarketplaceTranslation } from '../../features/marketplaceTranslation/useMarketplaceTranslation';
 import type { McpCardState } from './mcpState';
 import { busyLabelKey, canCancelConnect } from './mcpState';
 import type { McpBusyKind } from '../../types/connector';
@@ -63,7 +64,14 @@ export function MarketCard({
   const { t } = useTranslation();
   const { tooltip: errorTooltip, handlers: errorTooltipHandlers } = useAdaptiveTooltip({ placement: 'top' });
 
-  const avatarProp = { name: title, iconUrl, testId: 'connector-market-card-avatar' };
+  // Display metadata only: identifiers stay untouched, and non-Chinese strings
+  // are never sent to the model.
+  const translation = useMarketplaceTranslation([title, description, ...tags]);
+  const shownTitle = translation.t(title);
+  const shownDescription = translation.t(description);
+  const shownTags = tags.map((tag) => translation.t(tag));
+
+  const avatarProp = { name: shownTitle, iconUrl, testId: 'connector-market-card-avatar' };
 
   const titleEndNode = (
     <>
@@ -184,10 +192,10 @@ export function MarketCard({
       variant={title}
       onClick={canOpenDetail ? onOpenDetail : undefined}
       avatar={avatarProp}
-      title={title}
-      label={tags}
+      title={shownTitle}
+      label={shownTags}
       titleEnd={titleEndNode}
-      description={description}
+      description={shownDescription}
       actionSlot={headerActionNode ? <>{actionSlot}{headerActionNode}</> : actionSlot}
     />
   );

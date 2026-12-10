@@ -66,6 +66,9 @@ from jiuwenswarm.server.handlers.extensions import (
     handle_harness_packages_scan,
     handle_hooks_list,
 )
+from jiuwenswarm.server.handlers.marketplace_translation import (
+    handle_marketplace_translate,
+)
 from jiuwenswarm.server.handlers.mcp import handle_command_mcp
 from jiuwenswarm.server.handlers.mcp_hub import (
     handle_mcp_cancel_connect,
@@ -335,6 +338,7 @@ HANDLERS: dict[ReqMethod, Handler] = {
     ReqMethod.SKILLS_MARKETPLACE_ADD: handle_skills_request,
     ReqMethod.SKILLS_MARKETPLACE_REMOVE: handle_skills_request,
     ReqMethod.SKILLS_MARKETPLACE_TOGGLE: handle_skills_request,
+    ReqMethod.MARKETPLACE_TRANSLATE: handle_marketplace_translate,
     ReqMethod.SKILLS_ONLINE_SEARCH: handle_skills_request,
     ReqMethod.SKILLS_SKILLNET_SEARCH: handle_skills_request,
     ReqMethod.SKILLS_SKILLNET_INSTALL: handle_skills_request,

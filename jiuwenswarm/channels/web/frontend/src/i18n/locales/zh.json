@@ -949,6 +949,11 @@
       "highlightColor": "文本选中高亮",
       "highlightColorDescription": "选择文本时的高亮颜色。在 RDP 远程桌面中默认高亮几乎不可见，此设置尤其有用。",
       "highlightCustom": "自定义",
+      "marketplaceTranslation": "市场翻译",
+      "marketplaceTranslationDescription": "翻译技能、连接器、专家与应用中的中文标题和描述。译文会缓存到本地；标识符、版本号与链接不会改动。",
+      "marketplaceTranslationManual": "按需翻译（显示按钮）",
+      "marketplaceTranslationAuto": "自动翻译",
+      "marketplaceTranslationOff": "不翻译",
       "highlightDark": "深色",
       "highlightFg": "文字颜色",
       "highlightGreen": "绿色",
@@ -8626,5 +8631,12 @@
     "summary": {
       "quotaExpand": "申请配额 {{size}}"
     }
+  },
+  "marketplaceTranslate": {
+    "translate": "翻译",
+    "showOriginal": "显示原文",
+    "translating": "翻译中…",
+    "failed": "翻译暂不可用",
+    "noModel": "请先配置模型以启用翻译"
   }
 }

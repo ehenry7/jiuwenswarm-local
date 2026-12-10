@@ -304,6 +304,8 @@ class ReqMethod(Enum):
     SKILLS_MARKETPLACE_ADD = "skills.marketplace.add"
     SKILLS_MARKETPLACE_REMOVE = "skills.marketplace.remove"
     SKILLS_MARKETPLACE_TOGGLE = "skills.marketplace.toggle"
+    # Translate marketplace display strings on demand (Skills Hub / Apps / MCP).
+    MARKETPLACE_TRANSLATE = "marketplace.translate"
     SKILLS_UNINSTALL = "skills.uninstall"
     SKILLS_ONLINE_SEARCH = "skills.online_search.search"
     SKILLS_ONLINE_SEARCH_INSTALL = "skills.online_search.install"

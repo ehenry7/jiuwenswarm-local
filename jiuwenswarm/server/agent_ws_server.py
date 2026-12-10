@@ -3770,6 +3770,15 @@ class AgentWebSocketServer:
 
                 await try_dispatch(build_ws_request_context(self, ws, request, send_lock))
                 return
+            if request.req_method == ReqMethod.MARKETPLACE_TRANSLATE:
+                # Only a handful of request classes are routed through the
+                # dispatch table on the WebSocket path; without this branch the
+                # request falls through to the agent and is answered as chat.
+                from jiuwenswarm.server.context import build_ws_request_context
+                from jiuwenswarm.server.dispatch import try_dispatch
+
+                await try_dispatch(build_ws_request_context(self, ws, request, send_lock))
+                return
             if request.req_method == ReqMethod.COMMAND_ADD_DIR:
                 await self._handle_command_add_dir(ws, request, send_lock)
                 return
