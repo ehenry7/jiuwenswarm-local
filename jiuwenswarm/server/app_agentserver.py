@@ -51,6 +51,27 @@ from jiuwenswarm.common.utils import (
 
 _env_file = get_env_file()
 load_dotenv_runtime(dotenv_path=_env_file, override=True)
+
+
+def _bootstrap_trust_store() -> None:
+    """Trust OS-installed corporate roots instead of disabling verification.
+
+    Behind a TLS interception proxy the Hub certificate is signed by a root that
+    exists only in the OS store, so ``certifi``-backed clients reject it. The
+    merged bundle keeps verification enabled.
+    """
+    try:
+        from jiuwenswarm.agents.harness.common.tools.ssl_config import (
+            bootstrap_trust_store,
+        )
+    except ImportError:  # pragma: no cover - installs without the tools package
+        return
+    bundle = bootstrap_trust_store()
+    if bundle:
+        logger.info("[TLS] using CA bundle %s", bundle)
+
+
+_bootstrap_trust_store()
 _mark_startup_import_phase("runtime_environment_applied")
 _mark_startup_import_phase("runtime_workspace_deferred")
 _mark_startup_import_phase("entry_module_ready")

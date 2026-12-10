@@ -50,6 +50,27 @@ ensure_gateway_config()
 apply_free_search_runtime_defaults()
 
 
+def _bootstrap_trust_store() -> None:
+    """Trust OS-installed corporate roots instead of disabling verification.
+
+    Behind a TLS interception proxy the Hub certificate is signed by a root that
+    exists only in the OS store, so ``certifi``-backed clients reject it. The
+    merged bundle keeps verification enabled; children inherit the env vars.
+    """
+    try:
+        from jiuwenswarm.agents.harness.common.tools.ssl_config import (
+            bootstrap_trust_store,
+        )
+    except ImportError:  # pragma: no cover - installs without the tools package
+        return
+    bundle = bootstrap_trust_store()
+    if bundle:
+        logger.info("[TLS] using CA bundle %s", bundle)
+
+
+_bootstrap_trust_store()
+
+
 def _stop_optional_recovery_sidecar(process: subprocess.Popen) -> None:
     """End the optional sidecar without affecting the supervised backend stack."""
     if process.poll() is not None:
