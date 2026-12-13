@@ -1,0 +1,18 @@
+{
+  "proprietary": [
+    "agent-group-creator",
+    "rsi-program-dataset-creator",
+    "skill-creator",
+    "skill-creator-normal",
+    "plugin-creator",
+    "agent-creator",
+    "docx-pro",
+    "harmonyos-dev-suite",
+    "huawei-cloud-maas-setup",
+    "jiuwen-system-plugin-dev",
+    "skill-omni-creation",
+    "swarmskill-creator",
+    "workswarm-app-builder",
+    "workswarm-builtin"
+  ]
+}

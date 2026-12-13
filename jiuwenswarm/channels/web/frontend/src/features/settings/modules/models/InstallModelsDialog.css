@@ -1,0 +1,137 @@
+/* Install-all-models dialog: endpoint form plus the fetched model list. */
+
+.settings-install-models {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-install-models__connection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-install-models__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-install-models__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+}
+
+.settings-install-models__connection .ui-button {
+  align-self: flex-start;
+}
+
+.settings-install-models__error {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-danger);
+  background: var(--color-feedback-danger-subtle);
+  color: var(--color-feedback-danger);
+  font-size: 13px;
+  line-height: 20px;
+  word-break: break-word;
+}
+
+.settings-install-models__results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.settings-install-models__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-settings-text-secondary, inherit);
+}
+
+.settings-install-models__list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 264px;
+  overflow-y: auto;
+  border: 1px solid var(--color-settings-border);
+  border-radius: 10px;
+}
+
+.settings-install-models__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.settings-install-models__item:hover {
+  background: var(--color-action-secondary);
+}
+
+.settings-install-models__item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-install-models__item-row input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--color-action-primary);
+}
+
+.settings-install-models__item-row input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+.settings-install-models__item-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-install-models__item-fields input.ui-input {
+  width: 100%;
+}
+
+.settings-install-models__item-model-id {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-settings-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.settings-install-models__item-fields .settings-install-models__item-model-id {
+  flex: 1 1 auto;
+}
+
+.settings-install-models__item-error {
+  margin-left: 22px;
+  color: var(--color-feedback-danger);
+  font-size: 12px;
+  line-height: 16px;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .settings-install-models__list {
+    max-height: 200px;
+  }
+}
