@@ -20,6 +20,7 @@ from jiuwenswarm.common.schema.agent import AgentRequest
 from jiuwenswarm.common.schema.message import ReqMethod
 from jiuwenswarm.server.front.event_forwarder import EventForwarder
 from jiuwenswarm.server.ipc.protocol import (
+    KIND_DELIVERY_ACK,
     KIND_HEARTBEAT,
     KIND_READINESS,
     KIND_REQUEST_DONE,
@@ -624,3 +625,41 @@ async def test_ready_model_push_retries_after_gateway_send_timeout(monkeypatch) 
         if lock.locked():
             lock.release()
         await supervisor._cancel_side_tasks()
+
+
+@pytest.mark.asyncio
+async def test_delivery_receipts_leave_the_gateway_writer_path() -> None:
+    """A blocked IPC write must not stop frames reaching the Gateway."""
+    supervisor = RuntimeSupervisor(Readiness(), forwarder=EventForwarder())
+    ws = _WebSocket()
+    supervisor._routes["r1"] = (ws, asyncio.Lock())
+    async with _running(supervisor) as (conn, _pump):
+        conn.send_release.clear()
+        for sequence in range(20):
+            await conn.messages.put({**_wire("r1", sequence), "wire_id": f"w{sequence}"})
+        await _until(lambda: len(ws.frames) == 20, timeout=2)
+        assert [frame["sequence"] for frame in ws.frames] == list(range(20))
+        await _until(lambda: len(supervisor._receipts) == 20, timeout=2)
+        assert not [frame for frame in conn.frames if frame["kind"] == KIND_DELIVERY_ACK]
+        conn.send_release.set()
+        await _until(lambda: not supervisor._receipts, timeout=2)
+        receipts = [frame for frame in conn.frames if frame["kind"] == KIND_DELIVERY_ACK]
+        assert [frame["wire_id"] for frame in receipts] == [f"w{index}" for index in range(20)]
+        assert all(frame["delivered"] is True for frame in receipts)
+
+
+@pytest.mark.asyncio
+async def test_delivery_receipt_backlog_is_bounded(monkeypatch, caplog) -> None:
+    """A permanently stalled IPC must not grow receipts without bound."""
+    monkeypatch.setattr(module, "_FORWARD_RECEIPT_BACKLOG", 4, raising=False)
+    supervisor = RuntimeSupervisor(Readiness(), forwarder=EventForwarder())
+    ws = _WebSocket()
+    supervisor._routes["r1"] = (ws, asyncio.Lock())
+    async with _running(supervisor) as (conn, _pump):
+        conn.send_release.clear()
+        for sequence in range(12):
+            await conn.messages.put({**_wire("r1", sequence), "wire_id": f"w{sequence}"})
+        await _until(lambda: len(ws.frames) == 12, timeout=2)
+        await _until(lambda: len(supervisor._receipts) == 4, timeout=2)
+        assert "delivery receipt backlog is full" in caplog.text
+        conn.send_release.set()

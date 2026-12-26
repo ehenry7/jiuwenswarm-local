@@ -93,6 +93,11 @@ _SNAPSHOT_WAIT_SECONDS = 0.3
 _SNAPSHOT_WAIT_ATTEMPTS = 3
 _WATCHDOG_INTERVAL = 5.0
 _FORWARD_QUEUE_SIZE = 256
+_FORWARD_QUEUE_BYTES = 16 * 1024 * 1024
+# Receipts leave the Gateway writer's path: a stalled IPC write must not decide
+# whether Gateway output keeps flowing.
+_FORWARD_RECEIPT_BACKLOG = 4096
+_FORWARD_RECEIPT_RETRY = 0.5
 _FORWARD_TIMEOUT = 10.0
 _MODELS_READY_RETRY_INITIAL = 1.0
 _FORWARD_DRAIN_TIMEOUT = 1.0
@@ -278,6 +283,9 @@ class RuntimeSupervisor:
         self._last_dump_path: Path | None = None
         self._session_lock = asyncio.Lock()
         self._forward_bytes = 0
+        self._receipts: deque[tuple[dict[str, Any], bool]] = deque()
+        self._receipt_wakeup = asyncio.Event()
+        self._receipt_task: asyncio.Task[None] | None = None
         self._recover_lock = asyncio.Lock()
 
     accepts_warming = True
@@ -1532,9 +1540,17 @@ class RuntimeSupervisor:
             return
         queue: _ForwardQueue = asyncio.Queue(maxsize=_FORWARD_QUEUE_SIZE)
         self._forward_queue = queue
+        self._forward_bytes = 0
+        self._receipts.clear()
+        self._receipt_wakeup.clear()
         writer = asyncio.create_task(
             self._forward_messages(queue, generation), name="runtime-gateway-forward"
         )
+        receipts = asyncio.create_task(
+            self._send_delivery_receipts(generation), name="runtime-delivery-receipts"
+        )
+        self._receipt_task = receipts
+        self._side_tasks.append(receipts)
         try:
             while not self._stopping and self._generation == generation:
                 message = await conn.recv()
@@ -1577,7 +1593,13 @@ class RuntimeSupervisor:
             raise
         finally:
             writer.cancel()
-            await asyncio.gather(writer, return_exceptions=True)
+            receipts.cancel()
+            await asyncio.gather(writer, receipts, return_exceptions=True)
+            if self._receipt_task is receipts:
+                self._receipt_task = None
+            if receipts in self._side_tasks:
+                self._side_tasks.remove(receipts)
+            self._receipts.clear()
             while not queue.empty():
                 message, _route = queue.get_nowait()
                 self._forward_bytes -= int(message.get("_queue_bytes") or 0)
@@ -1602,6 +1624,52 @@ class RuntimeSupervisor:
                 self._forward_bytes -= int(message.get("_queue_bytes") or 0)
                 queue.task_done()
 
+    def _stage_delivery_ack(self, message: dict[str, Any], delivered: bool) -> None:
+        """Queue one receipt for the dedicated IPC sender.
+
+        Gateway forwarding must not wait for an IPC write: a Worker that stops
+        consuming its receive window would otherwise stall every other
+        session's output until the bounded forward queue fails them.
+        """
+        wire_id = message.get("wire_id")
+        if not isinstance(wire_id, str) or self._conn is None:
+            return
+        if len(self._receipts) >= _FORWARD_RECEIPT_BACKLOG:
+            logger.warning(
+                "[Supervisor] delivery receipt backlog is full; dropped wire_id=%s backlog=%s",
+                wire_id,
+                len(self._receipts),
+            )
+            return
+        self._receipts.append((
+            {
+                "kind": KIND_DELIVERY_ACK,
+                "wire_id": wire_id,
+                "generation": message.get("generation"),
+                "request_id": message.get("request_id"),
+                "dispatch_id": message.get("dispatch_id"),
+            },
+            delivered is True,
+        ))
+        self._receipt_wakeup.set()
+
+    async def _send_delivery_receipts(self, generation: int) -> None:
+        """Drain receipts on their own task, ordered and independent of output."""
+        while not self._stopping and self._generation == generation:
+            if not self._receipts:
+                self._receipt_wakeup.clear()
+                await self._receipt_wakeup.wait()
+                continue
+            message, delivered = self._receipts[0]
+            try:
+                await self._ack_delivery(message, delivered)
+            except (OSError, RuntimeError):
+                logger.info("[Supervisor] delivery receipts deferred on IPC detach")
+                await asyncio.sleep(_FORWARD_RECEIPT_RETRY)
+                continue
+            if self._receipts and self._receipts[0][0] is message:
+                self._receipts.popleft()
+
     def _queue_forward(
         self, message: dict[str, Any], route: _GatewayRoute | None
     ) -> bool:
@@ -1610,7 +1678,7 @@ class RuntimeSupervisor:
             raise RuntimeError("Gateway forwarding queue is not running")
         try:
             size = len(json.dumps(message, ensure_ascii=False).encode("utf-8"))
-            if self._forward_bytes and self._forward_bytes + size > 16 * 1024 * 1024:
+            if self._forward_bytes + size > _FORWARD_QUEUE_BYTES:
                 raise asyncio.QueueFull
             message["_queue_bytes"] = size
             queue.put_nowait((message, route))
@@ -1620,11 +1688,14 @@ class RuntimeSupervisor:
             request_id = str(message.get("request_id") or "")
             error = "Gateway forwarding queue is full"
             logger.warning(
-                "[Supervisor] %s; request_id=%s queued=%s generation=%s",
+                "[Supervisor] %s; request_id=%s queued=%s bytes=%s generation=%s forward=%s receipts=%s",
                 error,
                 request_id,
                 queue.qsize(),
+                self._forward_bytes,
                 self._generation,
+                self._forwarder.diagnostics() if self._forwarder is not None else {},
+                len(self._receipts),
             )
             route_key = str(message.get("dispatch_id") or request_id)
             self._fail_forwarding(route_key, error)
@@ -1667,6 +1738,8 @@ class RuntimeSupervisor:
             "forward_queued": self._forward_queue.qsize()
             if self._forward_queue is not None
             else 0,
+            "forward_queued_bytes": self._forward_bytes,
+            "forward_receipts": len(self._receipts),
             "forward_request_id": self._forward_request_id,
             "forward_seconds": now - self._forward_started
             if self._forward_started
@@ -1855,7 +1928,7 @@ class RuntimeSupervisor:
         stream = self._streams.get(route_key)
         sequence = message.get("sequence")
         if stream is not None and type(sequence) is int and sequence <= stream.after:
-            await self._ack_delivery(message, True)
+            await self._deliver_receipt(message, True)
             return
         self._forward_started = time.monotonic()
         self._forward_request_id = request_id
@@ -1886,7 +1959,16 @@ class RuntimeSupervisor:
         finally:
             self._forward_started = 0.0
             self._forward_request_id = ""
-            await self._ack_delivery(message, delivered is True)
+            # Handed to the receipt task, never awaited here: Gateway output must
+            # not wait on an IPC write it does not depend on.
+            await self._deliver_receipt(message, delivered is True)
+
+    async def _deliver_receipt(self, message: dict[str, Any], delivered: bool) -> None:
+        """Send the receipt inline when no writer task owns the connection."""
+        if self._forward_queue is None:
+            await self._ack_delivery(message, delivered)
+            return
+        self._stage_delivery_ack(message, delivered)
 
     async def _ack_delivery(self, message: dict[str, Any], delivered: bool) -> None:
         if not message.get("wire_id") or self._conn is None:

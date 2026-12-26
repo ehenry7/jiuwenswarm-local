@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from packaging.version import Version
 
 from jiuwenswarm.common.version import __version__
 from scripts.build_config import (
@@ -73,6 +75,24 @@ def test_repository_build_config_is_synchronized() -> None:
 
     assert __version__ == config.version
     assert find_drift(PROJECT_ROOT) == []
+
+
+def test_local_version_keeps_upstream_base_and_counts_revisions() -> None:
+    """The local build version is ``<upstream>+h<N>``, displayed as ``<upstream>-h<N>``.
+
+    The base must stay equal to the upstream git version so a local artifact is
+    always attributable to a released base; only the ``h<N>`` revision advances
+    between local builds.
+    """
+    config = load_build_config(PROJECT_ROOT)
+
+    match = re.fullmatch(r"(?P<base>\d+\.\d+\.\d+)\+h(?P<revision>\d+)", config.version)
+    assert match is not None, f"local version must read <upstream>+h<N>, got {config.version!r}"
+
+    canonical = Version(config.version)
+    assert str(canonical) == config.version
+    assert canonical.local == f"h{match.group('revision')}"
+    assert config.display_version == f"{match.group('base')}-h{match.group('revision')}"
 
 
 def test_write_updates_only_python_runtime_and_static_package_metadata(tmp_path: Path) -> None:

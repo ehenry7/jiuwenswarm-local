@@ -535,6 +535,9 @@ models:
   groups: []
 
 # 外接 ACP Agent（stdio），供工具 acp_chat 使用。按需取消注释并填写；command/args 可指向任意兼容 ACP 的包（与 VS Code formulahendry.acp-client 预置列表一致）。
+# CodeAgent CLI（codeagent --acp）安装后会被自动发现并注册为 codeagent profile，
+# 无需在此配置；将 acp_autodetect 设为 false（或环境变量 JIUWENSWARM_ACP_AUTODETECT=0）
+# 可关闭自动发现。如需固定某个安装路径，取消下面 codeagent 段的注释。
 acp_agents:
   codex:
     command: npx
@@ -542,6 +545,9 @@ acp_agents:
     cwd:
     env:
       OPENAI_API_KEY: ${OPENAI_API_KEY}    # 仅由此 env 注入子进程（不读 workspace .env / 父进程）
+  # codeagent:
+  #   command: C:\Program Files\CodeAgentCLI\codeagent.bat
+  #   args: ["--acp"]
 
 # ============================================================
 # Agent 配置（可被 team.agents / modes.team.<name>.agents 引用）
@@ -1120,6 +1126,12 @@ execution_guard:
     repeat_window_chars: 1024
     # 单字符连续重复阈值，用于检测分隔线等场景，默认较高以减少误判
     single_char_repeat_count: 90
+    # 提供商返回的 Retry-After 超过该秒数时不再等待重试（openjiuwen 内置上限 60 秒）
+    max_retry_after_seconds: 60
+    # 429 响应文本含 quota exceeded / insufficient_quota 等标记时仍然重试（默认否）
+    retry_429_ignore_quota_text: false
+    # 重试预算范围：invoke=单次 invoke 共享 N 次；model_call=每次模型调用各自 N 次
+    transient_retry_scope: invoke
     # 连续相同工具名+入参+返回值时，折叠重复轮次；第 N 次命中时兜底中止
     tool_loop_compact:
       enabled: true                        # 是否启用循环压缩（openjiuwen 默认关闭）

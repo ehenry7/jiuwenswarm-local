@@ -87,9 +87,9 @@ class BuildConfig:
     def display_version(self) -> str:
         """Version rendered for display and artifact file names.
 
-        PEP 440 local versions use ``+`` (e.g. ``0.2.10+local``), which reads
+        PEP 440 local versions use ``+`` (e.g. ``0.2.10+h1``), which reads
         awkwardly in file names and window titles; render it as ``-`` so the
-        local build reads e.g. ``0.2.10-local``. Canonical PEP 440 form stays
+        local build reads e.g. ``0.2.10-h1``. Canonical PEP 440 form stays
         in ``version`` for tooling.
         """
         return self.version.replace("+", "-")

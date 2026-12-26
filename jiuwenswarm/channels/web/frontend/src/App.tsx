@@ -747,7 +747,7 @@ function AppContent({
   useEffect(() => {
     const appVersion = typeof serverConfig?.app_version === 'string' ? serverConfig.app_version : undefined;
     const baseTitle = 'WorkSwarm';
-    // app_version already carries the local build suffix (e.g. "0.2.10-local").
+    // app_version already carries the canonical local suffix (e.g. "0.2.10+h1").
     document.title = appVersion ? `${baseTitle} ${appVersion}` : baseTitle;
   }, [serverConfig?.app_version]);
   const [configError, setConfigError] = useState<string | null>(null);

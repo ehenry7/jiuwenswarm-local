@@ -7421,7 +7421,7 @@ wheels = [
 
 [[package]]
 name = "workswarm"
-version = "0.2.10+local"
+version = "0.2.10+h2"
 source = { editable = "." }
 dependencies = [
     { name = "a2ui-agent-sdk" },
@@ -7822,7 +7822,7 @@ test = [
 
 [[package]]
 name = "workswarm-tui"
-version = "0.2.10+local"
+version = "0.2.10+h2"
 source = { directory = "packages/jiuwenswarm-tui" }
 
 [[package]]

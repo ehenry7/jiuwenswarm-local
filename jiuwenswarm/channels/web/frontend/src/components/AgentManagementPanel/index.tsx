@@ -1,6 +1,7 @@
 import { isEnterprise } from '../../edition';
 import { InstallationFilterSelect, matchesInstallation, type InstallationFilter } from '../marketplace/InstallationFilterSelect';
 import { CatalogCacheNotice } from '../marketplace/CatalogCacheNotice';
+import { MarketplaceTranslateToggle } from '../../features/marketplaceTranslation/MarketplaceTranslateToggle';
 import { catalogAwaitingItems, scheduleCatalogRefresh, catalogScope, withCatalogCache, catalogCacheOf } from '../../features/catalogCache';
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -1435,6 +1436,8 @@ export function AgentManagementPanel({
             <div className="agent-management-primary-actions" data-testid="agent-management-primary-actions">
               {!isGroupView && <InstallationFilterSelect value={installationFilter} onChange={value => setInstallationFilter(value)} />}
               {isGroupView && <InstallationFilterSelect value={groupInstallationFilter} onChange={value => setGroupInstallationFilter(value)} />}
+              {/* 目录/团队广场/我的专家三处卡片都来自 Hub，共用同一个翻译开关 */}
+              <MarketplaceTranslateToggle testId="experts-marketplace-translate-toggle" />
               <PageToolbarSearch
                 wrapperTestId="agent-management-search"
                 inputTestId="agent-management-search-input"

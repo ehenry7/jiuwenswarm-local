@@ -54,3 +54,22 @@ For users who installed JiuwenSwarm via `pip install workswarm`.
 The native provider advertises the selected model’s thinking levels through `configOptions`. The selection applies to subsequent prompts on that ACP connection. Choosing **Default** restores the model’s configured behavior. Updating the available levels requires the AgentServer to run the matching version of JiuwenSwarm.
 
 Multica MCP entries with `type: "http"` use Streamable HTTP. Entries with `type: "sse"` use SSE. Include the server URL and optional headers in the Multica MCP configuration. The local ACP process opens these connections for the session and reconnects using the MCP configuration supplied when the session is loaded.
+
+# Automatically detected CodeAgent CLI
+
+CodeAgent CLI is a Claude-Code-compatible coding agent that also exposes its own ACP server (`codeagent --acp`). JiuwenSwarm looks for it on `PATH` and in its default install directory:
+
+- Windows: `%ProgramFiles%\CodeAgentCLI\codeagent.bat`, `%ProgramFiles(x86)%\CodeAgentCLI\codeagent.bat`, `%LOCALAPPDATA%\Programs\CodeAgentCLI\codeagent.bat`
+- Linux / macOS: `codeagent` on `PATH`, `/opt/CodeAgentCLI/codeagent`, `/usr/local/bin/codeagent`, `~/.local/bin/codeagent`
+
+When it is found, the profile `acp_agents.codeagent` (`command` + `args: ["--acp"]`) is added to the in-memory config. The `acp_chat` tool then registers without a hand-written `config.yaml` entry, and agents call it with `agent="codeagent"`.
+
+Detection is a runtime view only: `config.yaml` is never rewritten, and an explicit `acp_agents.codeagent` entry always wins. Disable discovery with `acp_autodetect: false` in `config.yaml` or `JIUWENSWARM_ACP_AUTODETECT=0`. The result is resolved once per process, so restart the services after installing or removing the CLI.
+
+Verify the profile from a shell:
+
+```bash
+jiuwenswarm-acp-chat codeagent "Reply with exactly one word: PONG"
+```
+
+This profile is independent of the Claude and Codex entries in **Settings → Agent → External CLI Agents**, which run through their own SDKs.

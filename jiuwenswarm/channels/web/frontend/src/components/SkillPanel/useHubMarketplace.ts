@@ -156,7 +156,7 @@ export function useHubMarketplace({
         skills?: HubRecommendSkill[];
         cache?: CatalogCacheMetadata;
         detail?: string;
-      }>('skills.swarmskillshub.recommend', params, { timeoutMs: 30000 });
+      }>('skills.swarmskillshub.recommend', params, { timeoutMs: 45000 });
       if (!data.success) throw new Error(data.detail || 'Recommend failed');
       return withCatalogCache((data.skills || []).map(mapRecommendSkill), data.cache);
     },

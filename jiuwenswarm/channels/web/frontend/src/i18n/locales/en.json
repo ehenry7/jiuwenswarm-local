@@ -954,6 +954,9 @@
       "marketplaceTranslationManual": "Translate on demand (show button)",
       "marketplaceTranslationAuto": "Translate automatically",
       "marketplaceTranslationOff": "Never translate",
+      "marketplaceTranslationModel": "Translator model",
+      "marketplaceTranslationModelDescription": "Model used for marketplace translation. Pick one with its own quota so translation never competes with your chat requests for the same per-minute limit.",
+      "marketplaceTranslationModelDefault": "Same as default model",
       "highlightDark": "Dark",
       "highlightFg": "Text color",
       "highlightGreen": "Green",
@@ -8637,7 +8640,7 @@
     "translate": "Translate",
     "showOriginal": "Show original",
     "translating": "Translating…",
-    "failed": "Translation unavailable",
+    "paused": "Translation paused",
     "noModel": "Configure a model to enable translation"
   }
 }

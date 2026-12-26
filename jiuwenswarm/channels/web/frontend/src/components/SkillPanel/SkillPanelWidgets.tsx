@@ -13,6 +13,7 @@ import { PageCard, type PageCardActionProps } from '../ui';
 import { useAdaptiveTooltip } from '../../hooks/useAdaptiveTooltip';
 import type { MarketplacePluginItem } from './types';
 import { getSourceLabel } from './skillPanelUtils';
+import { useMarketplaceTranslation } from '../../features/marketplaceTranslation/useMarketplaceTranslation';
 
 /** 表单字段问号 tooltip（position: fixed，不受 overflow 裁剪） */
 export function FormFieldTooltip({ text }: { text: string }) {
@@ -137,9 +138,13 @@ export function HubSkillCard({
   action: PageCardActionProps;
 }) {
   const { t } = useTranslation();
-  const displayName = skill.display_name || skill.name;
+  const rawName = skill.display_name || skill.name;
+  const rawDescription = skill.short_desc || skill.detail_desc || t('skills.noDescription');
+  const rawTags = skill.tags && skill.tags.length > 0 ? skill.tags : [];
+  const translation = useMarketplaceTranslation([rawName, rawDescription, ...rawTags]);
+  const displayName = translation.t(rawName);
   const sourceTag = `${t('skills.sourceLabel')}: ${getSourceLabel(skill.source || 'teamskillshub', t)}`;
-  const tags = [sourceTag, ...(skill.tags && skill.tags.length > 0 ? skill.tags : [])];
+  const tags = [sourceTag, ...rawTags.map((tag) => translation.t(tag))];
 
   return (
     <PageCard
@@ -150,7 +155,7 @@ export function HubSkillCard({
       title={displayName}
       label={tags}
       action={action}
-      description={skill.short_desc || skill.detail_desc || t('skills.noDescription')}
+      description={translation.t(rawDescription)}
     />
   );
 }

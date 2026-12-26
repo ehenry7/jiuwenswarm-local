@@ -19,12 +19,13 @@ logger = logging.getLogger(__name__)
 def _get_spec(agent: str) -> dict | None:
     cfg = get_config()
     agents = cfg.get("acp_agents")
-    if not isinstance(agents, dict):
-        logger.error("[ERROR] config has no acp_agents.")
+    if not isinstance(agents, dict) or not agents:
+        logger.error("[ERROR] config has no acp_agents and no CodeAgent CLI was detected.")
         return None
     spec = agents.get(agent.strip())
     if not isinstance(spec, dict):
-        logger.error("[ERROR] unknown acp_agents profile %r.", agent)
+        available = ", ".join(sorted(agents)) or "none"
+        logger.error("[ERROR] unknown acp_agents profile %r; available: %s", agent, available)
         return None
     return spec
 

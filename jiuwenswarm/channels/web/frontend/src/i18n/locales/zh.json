@@ -954,6 +954,9 @@
       "marketplaceTranslationManual": "按需翻译（显示按钮）",
       "marketplaceTranslationAuto": "自动翻译",
       "marketplaceTranslationOff": "不翻译",
+      "marketplaceTranslationModel": "翻译模型",
+      "marketplaceTranslationModelDescription": "用于市场翻译的模型。建议选择具备独立配额的模型，避免与聊天请求争用每分钟请求上限。",
+      "marketplaceTranslationModelDefault": "与默认模型相同",
       "highlightDark": "深色",
       "highlightFg": "文字颜色",
       "highlightGreen": "绿色",
@@ -8636,7 +8639,7 @@
     "translate": "翻译",
     "showOriginal": "显示原文",
     "translating": "翻译中…",
-    "failed": "翻译暂不可用",
+    "paused": "翻译已暂停",
     "noModel": "请先配置模型以启用翻译"
   }
 }

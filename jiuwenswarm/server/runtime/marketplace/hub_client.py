@@ -45,6 +45,15 @@ if TYPE_CHECKING:
 
 DEFAULT_HUB_BASE_URL = "https://swarmskills.openjiuwen.com"
 _DEFAULT_HUB_TIMEOUT = 60.0
+# Per-phase budgets so one stalled Hub call cannot occupy a request for the full
+# total timeout. The Web UI abandons `skills.swarmskillshub.recommend` after 30 s,
+# and a cold recommend issues more than one upstream call, so a plain 60 s client
+# timeout only produced "Request timed out" in the console while the server kept
+# waiting. Failing the phase fast lets the caller fall back to the catalog cache.
+_CONNECT_TIMEOUT = 5.0
+_READ_TIMEOUT = 15.0
+_WRITE_TIMEOUT = 10.0
+_POOL_TIMEOUT = 5.0
 _TRUE_VALUES = {"1", "true", "yes", "on", "enabled"}
 
 
@@ -149,7 +158,13 @@ class HttpHubTransport:
         if client is not None and not client.is_closed and not loop.is_closed():
             return client
         client = httpx.AsyncClient(
-            timeout=self.timeout,
+            timeout=httpx.Timeout(
+                self.timeout,
+                connect=min(_CONNECT_TIMEOUT, self.timeout),
+                read=min(_READ_TIMEOUT, self.timeout),
+                write=min(_WRITE_TIMEOUT, self.timeout),
+                pool=min(_POOL_TIMEOUT, self.timeout),
+            ),
             follow_redirects=False,
             verify=self.verify,
         )

@@ -11,16 +11,6 @@ from jiuwenswarm.common._build_config import PACKAGE_NAME, VERSION
 _BUILD_METADATA_PATH = Path(__file__).resolve().parents[1] / "resources" / "build-metadata.json"
 
 
-def _display_version(value: str) -> str:
-    """Render a version for display: the PEP 440 local marker ``+`` becomes ``-``.
-
-    The canonical package version uses the PEP 440 local form; user-facing
-    surfaces render the local part with a dash so the local build reads
-    naturally in titles and diagnostics.
-    """
-    return value.replace("+", "-")
-
-
 def get_runtime_build_date() -> str:
     """Read the immutable packaging date; old packages and source have no date."""
     try:
@@ -42,12 +32,16 @@ def get_runtime_version() -> str:
     artifact they are running.  Source checkouts and frozen bundles do not
     always have ``*.dist-info`` metadata, so they continue to use the
     generated build configuration as a fallback.
+
+    The canonical PEP 440 form is returned unchanged, including any ``+`` local
+    segment, so update checks and diagnostics see a machine-comparable version;
+    artifact file names use the dashed form rendered by ``scripts/build_config.py``.
     """
     try:
         installed = metadata.version(PACKAGE_NAME).strip()
     except (metadata.PackageNotFoundError, ValueError):
-        return _display_version(VERSION)
-    return _display_version(installed) or _display_version(VERSION)
+        return VERSION
+    return installed or VERSION
 
 
 def get_runtime_version_label() -> str:

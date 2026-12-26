@@ -4,9 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "workswarm"
-# PEP 440 local version: canonical form "0.2.10+local"; displayed and used in
-# artifact file names as "0.2.10-local" via scripts/build_config.py.
-version = "0.2.10+local"
+# PEP 440 local version. The base tracks the upstream git tag exactly (0.2.10);
+# the local revision counter "h<N>" identifies successive local builds on top of
+# it, and keeps counting across base bumps. Canonical form is "0.2.10+h1";
+# scripts/build_config.py renders it as "0.2.10-h1" for display and artifact
+# file names. Bump only N for a new local build; change the base only when the
+# local tree moves to a different upstream tag.
+version = "0.2.10+h2"
 description = "WorkSwarm"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -143,7 +147,7 @@ a2a = ["a2a-sdk[http-server]==1.0.0"]
 ssh = ["asyncssh>=2.14.0,<2.24"]
 desktop = ["pywebview>=5.4,<7"]
 dev = ["pyinstaller>=6.0.0", "pywebview>=5.4,<7", "packaging>=23.0"]
-tui = ["workswarm-tui==0.2.10+local"]  # build-config: tui-dependency
+tui = ["workswarm-tui==0.2.10+h2"]  # build-config: tui-dependency
 distribute = ["openjiuwen[postgres,zmq]"]
 claude = ["openjiuwen[claude]"]
 codex = ["openjiuwen[codex]"]

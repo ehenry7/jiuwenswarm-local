@@ -27,13 +27,21 @@ async def handle_marketplace_translate(ctx: RequestContext) -> None:
     params = request.params if isinstance(request.params, dict) else {}
     texts = params.get("texts")
     target = str(params.get("target") or DEFAULT_TARGET).strip() or DEFAULT_TARGET
+    model_alias = str(params.get("model") or "").strip()
 
     try:
         if not isinstance(texts, list) or not all(isinstance(item, str) for item in texts):
             raise ValueError("texts must be a list of strings")
-        translated = await MarketplaceTranslator().translate(texts, target=target)
+        translator = MarketplaceTranslator(model_alias=model_alias or None)
+        translated = await translator.translate(texts, target=target)
         ok = True
         payload = {"translations": translated, "target": target}
+        if translator.untranslated:
+            # Some strings kept their source text, typically because the model
+            # quota was exhausted. Say so, so the client can come back instead
+            # of treating an untranslated page as final.
+            payload["partial"] = True
+            payload["untranslated"] = translator.untranslated
     except TranslationError as exc:
         ok = False
         payload = {"code": "TRANSLATION_UNAVAILABLE", "error": str(exc)}

@@ -70,6 +70,34 @@ export function AppearanceSettingsPanel({ disabled }: SettingsCustomItemProps) {
   // Custom font input drafts
   const [uiFontCustomDraft, setUiFontCustomDraft] = useState<string | null>(null);
   const [codeFontCustomDraft, setCodeFontCustomDraft] = useState<string | null>(null);
+  // Configured model aliases offered as the dedicated translator model.
+  const [translatorModelOptions, setTranslatorModelOptions] = useState<SelectOption[]>([
+    { value: '', label: t('settingsPanel.appearance.marketplaceTranslationModelDefault') },
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { webRequest } = await import('../../../../services/webClient');
+        const response = await webRequest<{ models?: Array<Record<string, unknown>> }>('models.list');
+        if (cancelled) return;
+        const aliases = (response?.models ?? [])
+          .map((entry) => String(entry?.alias ?? entry?.name ?? '').trim())
+          .filter((alias, index, all) => Boolean(alias) && all.indexOf(alias) === index);
+        if (aliases.length === 0) return;
+        setTranslatorModelOptions([
+          { value: '', label: t('settingsPanel.appearance.marketplaceTranslationModelDefault') },
+          ...aliases.map((alias) => ({ value: alias, label: alias })),
+        ]);
+      } catch {
+        // Keep the default-only list; the setting still works with the shared model.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [t]);
 
   const hasChanges = JSON.stringify(draft) !== JSON.stringify(savedPrefs);
 
@@ -200,6 +228,21 @@ export function AppearanceSettingsPanel({ disabled }: SettingsCustomItemProps) {
           }
           disabled={disabled}
           data-testid="appearance-marketplace-translation-select"
+        />
+      </SettingRow>
+
+      <SettingRow
+        title={t('settingsPanel.appearance.marketplaceTranslationModel')}
+        description={t('settingsPanel.appearance.marketplaceTranslationModelDescription')}
+      >
+        <Select
+          value={draft.marketplaceTranslationModel}
+          options={translatorModelOptions}
+          onChange={(value) =>
+            setDraft((prev) => ({ ...prev, marketplaceTranslationModel: value }))
+          }
+          disabled={disabled}
+          data-testid="appearance-marketplace-translation-model-select"
         />
       </SettingRow>
 

@@ -339,6 +339,9 @@ from jiuwenswarm.agents.harness.common.rails.execution_guard import (
     CircuitBreakerRail,
     CircuitBreakerConfig,
 )
+from jiuwenswarm.agents.harness.common.rails.execution_guard.transient_retry_rail import (
+    TransientRetryRail,
+)
 from jiuwenswarm.common.input_guard import (  # noqa: E402
     InputBudget,
     InputGuardConfig,
@@ -12954,22 +12957,14 @@ class JiuWenSwarmDeepAdapter:
             if retry_cfg.get("enabled", False) is not True:
                 logger.info("[JiuWenSwarmDeepAdapter] ModelAnomalyDetectionRail disabled by config")
                 return None
-            rail = ModelAnomalyDetectionRail(
-                max_retries=retry_cfg.get("max_retries", 2),
-                repeat_min_pattern_chars=retry_cfg.get("repeat_min_pattern_chars", 2),
-                repeat_max_pattern_chars=retry_cfg.get("repeat_max_pattern_chars", 64),
-                repeat_min_count=retry_cfg.get("repeat_min_count", 6),
-                repeat_min_total_chars=retry_cfg.get("repeat_min_total_chars", 160),
-                repeat_window_chars=retry_cfg.get("repeat_window_chars", 1024),
-                single_char_repeat_count=retry_cfg.get("single_char_repeat_count", 100),
-                tool_loop_compact=retry_cfg.get("tool_loop_compact"),
-                transient_max_retries=retry_cfg.get("transient_max_retries", 3),
-            )
-            logger.info("[JiuWenSwarmDeepAdapter] ModelAnomalyDetectionRail create success")
+            # Config-gated transient retry: the subclass defaults to openjiuwen's
+            # policy and only widens it through the three documented keys.
+            rail = TransientRetryRail.from_config(retry_cfg)
+            logger.info("[JiuWenSwarmDeepAdapter] TransientRetryRail create success")
             return rail
         except Exception as exc:
             logger.warning(
-                "[JiuWenSwarmDeepAdapter] ModelAnomalyDetectionRail create failed: %s",
+                "[JiuWenSwarmDeepAdapter] TransientRetryRail create failed: %s",
                 exc,
             )
             return None

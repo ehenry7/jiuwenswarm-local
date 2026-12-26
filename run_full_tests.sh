@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full test suite run for WorkSwarm 0.2.10-local
+# Full test suite run for WorkSwarm 0.2.10-h1
 # --ignore: tests/unit_tests/test_agentos_file_transfer.py imports
 #   agent_gateway.extensions.yuanrong_frontend_client, a module REMOVED from
 #   the agent-gateway release pinned by upstream v0.2.10's own uv.lock

@@ -6,6 +6,14 @@ import { useTranslation } from "react-i18next";
 import { webRequest } from "../../services/webClient";
 import { installSkillWithPlan } from '../../components/SkillPanel/SkillPackInstallPlan';
 import { getSkillAvatar } from "../../utils/skillAvatar";
+import { MarketplaceTranslateToggle } from '../marketplaceTranslation/MarketplaceTranslateToggle';
+import { useMarketplaceTranslation } from '../marketplaceTranslation/useMarketplaceTranslation';
+
+/** Display-only translation of one Hub string; identity fields stay untouched. */
+function TranslatedText({ text }: { text: string }) {
+  const translation = useMarketplaceTranslation([text]);
+  return <>{translation.t(text)}</>;
+}
 
 /** 与后端 TEAM_SKILLS_HUB_BASE_URL 默认值一致（info 请求失败时的回退） */
 const DEFAULT_TEAMSKILLS_HUB_BASE_URL = "https://swarmskills.openjiuwen.com";
@@ -463,6 +471,7 @@ export function TeamSkillsHubModal({
             >
               {loadState === "loading" ? t("common.loading") : t("skills.teamskillshub.search")}
             </button>
+            <MarketplaceTranslateToggle testId="team-skills-hub-marketplace-translate-toggle" />
           </div>
 
           {loadState === "success" && (
@@ -489,10 +498,10 @@ export function TeamSkillsHubModal({
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-base font-semibold text-text-strong truncate" data-testid="team-skills-hub-modal-skill-name">
-                              {item.name}
+                              <TranslatedText text={item.name} />
                             </div>
                             <div className="text-sm text-text-muted mt-1 line-clamp-3" data-testid="team-skills-hub-modal-skill-summary">
-                              {item.summary || t("skills.noDescription")}
+                              {item.summary ? <TranslatedText text={item.summary} /> : t("skills.noDescription")}
                             </div>
                             <div className="text-xs text-text-muted mt-1">
                               {t("skills.versionLabel")}: {item.version || "latest"}

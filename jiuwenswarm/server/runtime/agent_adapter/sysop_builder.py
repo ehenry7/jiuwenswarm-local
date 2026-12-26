@@ -28,6 +28,7 @@ from jiuwenswarm.common.config import (
 )
 from jiuwenswarm.common.agentos_runtime import is_agentos_runtime
 from jiuwenswarm.common.projectless_workspace import get_projectless_tasks_dir
+from jiuwenswarm.server.runtime import shell_policy  # noqa: F401  (registers the deterministic shell-routing override)
 from jiuwenswarm.common.utils import (
     get_agent_root_dir,
     get_agent_workspace_dir,

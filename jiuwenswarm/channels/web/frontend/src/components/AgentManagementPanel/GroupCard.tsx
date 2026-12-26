@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AgentGroupCatalogItem } from '../../features/agentManagement';
+import { useMarketplaceTranslation } from '../../features/marketplaceTranslation/useMarketplaceTranslation';
 import { PageCard, type PageCardDefaultButton } from '../ui';
 
 type GroupCardProps = {
@@ -12,11 +13,17 @@ type GroupCardProps = {
 
 export function GroupCard({ item, busy, onOpen, onUse, onInstall }: GroupCardProps) {
   const { t } = useTranslation();
+  const { t: translateText } = useMarketplaceTranslation([
+    item.displayName,
+    item.description || '',
+    ...item.tags.map((tag) => tag.label),
+  ]);
   const canUse = item.installed && item.capabilities.canUse;
   const canInstall = !item.installed && item.capabilities.canInstall;
-  const description = item.description || t('agentManagement.unknownDescription');
-  const label = item.tags.length > 0 ? item.tags.map((tag) => tag.label) : undefined;
-  const avatar = { name: item.displayName, iconUrl: item.avatarUrl, testId: 'agent-management-group-card-avatar' };
+  const title = translateText(item.displayName);
+  const description = translateText(item.description) || t('agentManagement.unknownDescription');
+  const label = item.tags.length > 0 ? item.tags.map((tag) => translateText(tag.label)) : undefined;
+  const avatar = { name: title, iconUrl: item.avatarUrl, testId: 'agent-management-group-card-avatar' };
   const defaultButton: PageCardDefaultButton | undefined = canUse
     ? {
         text: t('agentManagement.group.actions.use'),
@@ -45,9 +52,9 @@ export function GroupCard({ item, busy, onOpen, onUse, onInstall }: GroupCardPro
       variant={item.id}
       onClick={() => onOpen(item.id)}
       interactive
-      ariaLabel={t('agentManagement.group.card.open', { name: item.displayName })}
+      ariaLabel={t('agentManagement.group.card.open', { name: title })}
       avatar={avatar}
-      title={item.displayName}
+      title={title}
       label={label}
       description={description}
       defaultButton={defaultButton}

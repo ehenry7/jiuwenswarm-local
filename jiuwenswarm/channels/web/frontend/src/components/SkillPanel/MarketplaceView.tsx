@@ -123,15 +123,17 @@ export function MarketplaceView({
   return (
     <div className="flex flex-1 flex-col min-h-0">
       {!searchKeyword ? (
-        <div className="page-shell">
-          <CategoryTabs
-            items={MARKETPLACE_CATEGORIES.map((cat) => ({
-              value: cat,
-              label: t(`skills.marketplaceCategories.${cat}`),
-            }))}
-            value={marketplaceCategory}
-            onChange={onCategoryChange}
-          />
+        <div className="page-shell flex items-center justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <CategoryTabs
+              items={MARKETPLACE_CATEGORIES.map((cat) => ({
+                value: cat,
+                label: t(`skills.marketplaceCategories.${cat}`),
+              }))}
+              value={marketplaceCategory}
+              onChange={onCategoryChange}
+            />
+          </div>
         </div>
       ) : null}
 

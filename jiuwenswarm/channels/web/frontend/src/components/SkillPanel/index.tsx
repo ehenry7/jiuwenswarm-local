@@ -46,6 +46,7 @@ import {
   transformSkillContentImages,
 } from './skillPanelUtils';
 import { FilterDropdown, MySkillGoTryButton, TopAnchorTooltip } from './SkillPanelWidgets';
+import { MarketplaceTranslateToggle } from '../../features/marketplaceTranslation/MarketplaceTranslateToggle';
 import { SkillToasts } from './SkillToasts';
 import { SkillGraphTab } from './SkillGraphTab';
 import { MarketplaceView } from './MarketplaceView';
@@ -1641,6 +1642,10 @@ export function SkillPanel({
                 testId="skill-panel-filter-enable"
               />
             </>
+          )}
+          {/* 翻译开关固定在顶栏搜索框左侧：列表、「更多」专页、搜索结果共用同一个入口 */}
+          {activeTab === 'marketplace' && !enterpriseEdition && (
+            <MarketplaceTranslateToggle testId="skills-marketplace-translate-toggle" />
           )}
           {/* 企业广场自带搜索框；顶栏搜索只服务「我的技能」与个人版 Hub 广场 */}
           {(activeTab === 'my' || (activeTab === 'marketplace' && !enterpriseEdition)) && (

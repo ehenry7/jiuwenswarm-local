@@ -31,11 +31,12 @@ from openjiuwen.agent_teams.rails.team_context import (
     get_permissions_override,
     get_team_backend,
 )
-from openjiuwen.harness.rails import ModelAnomalyDetectionRail
-
 from openjiuwen.harness.rails.personal_context import PersonalContextRail
 
 from jiuwenswarm.agents.harness.common.plugins.rail_manager import get_rail_manager
+from jiuwenswarm.agents.harness.common.rails.execution_guard.transient_retry_rail import (
+    TransientRetryRail,
+)
 from jiuwenswarm.agents.harness.common.rails.runtime_prompt_rail import (
     RuntimePromptRail,
 )
@@ -670,25 +671,15 @@ def _build_model_anomaly_detection(
     params: dict[str, Any],
     context: SwarmBuildContext,
 ) -> Any | None:
-    """Build openjiuwen ``ModelAnomalyDetectionRail`` from execution_guard config."""
+    """Build the config-gated transient-retry rail from execution_guard config."""
     inp = ModelAnomalyDetectionInput.resolve(params, context)
     rail_cfg = inp.rail_config if isinstance(inp.rail_config, dict) else {}
     if rail_cfg.get("enabled", False) is not True:
         return None
     try:
-        return ModelAnomalyDetectionRail(
-            max_retries=rail_cfg.get("max_retries", 2),
-            repeat_min_pattern_chars=rail_cfg.get("repeat_min_pattern_chars", 2),
-            repeat_max_pattern_chars=rail_cfg.get("repeat_max_pattern_chars", 64),
-            repeat_min_count=rail_cfg.get("repeat_min_count", 6),
-            repeat_min_total_chars=rail_cfg.get("repeat_min_total_chars", 160),
-            repeat_window_chars=rail_cfg.get("repeat_window_chars", 1024),
-            single_char_repeat_count=rail_cfg.get("single_char_repeat_count", 100),
-            tool_loop_compact=rail_cfg.get("tool_loop_compact"),
-            transient_max_retries=rail_cfg.get("transient_max_retries", 3),
-        )
+        return TransientRetryRail.from_config(rail_cfg)
     except Exception as exc:
-        logger.warning("[SwarmRails] ModelAnomalyDetectionRail create failed: %s", exc)
+        logger.warning("[SwarmRails] TransientRetryRail create failed: %s", exc)
         return None
 
 

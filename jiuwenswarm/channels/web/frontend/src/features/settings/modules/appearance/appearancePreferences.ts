@@ -64,6 +64,11 @@ export interface AppearancePreferences {
    * 市场翻译：`off` 关闭；`manual` 显示“翻译”按钮按需翻译；`auto` 打开市场时自动翻译。
    */
   marketplaceTranslation: MarketplaceTranslationMode;
+  /**
+   * 市场翻译专用模型别名（`models[].alias`）。空串表示沿用默认模型，
+   * 这样翻译调用与聊天共用同一配额时容易触发 429。
+   */
+  marketplaceTranslationModel: string;
 }
 
 export type MarketplaceTranslationMode = 'off' | 'manual' | 'auto';
@@ -94,6 +99,7 @@ export const defaultAppearancePreferences: AppearancePreferences = {
   selectionBg: '#2563eb',
   selectionFg: '#ffffff',
   marketplaceTranslation: 'manual',
+  marketplaceTranslationModel: '',
 };
 
 /** 界面字体预设；`default` 为 null 表示沿用主题默认字体栈。 */
@@ -216,6 +222,7 @@ export function readAppearancePreferences(storage: AppearanceStorageLike | null)
       selectionBg: text(record.selectionBg) || defaultAppearancePreferences.selectionBg,
       selectionFg: text(record.selectionFg) || defaultAppearancePreferences.selectionFg,
       marketplaceTranslation: normalizeMarketplaceTranslation(record.marketplaceTranslation),
+      marketplaceTranslationModel: text(record.marketplaceTranslationModel).trim(),
     };
   } catch {
     return { ...defaultAppearancePreferences };

@@ -7,6 +7,7 @@ import { webRequest } from '../../services/webClient';
 import { openAssetPublish } from '../../features/assetPublishEvents';
 import { matchesAssetName } from '../../features/assetNameSearch';
 import { useMarketplaceTranslation } from '../../features/marketplaceTranslation/useMarketplaceTranslation';
+import { MarketplaceTranslateToggle } from '../../features/marketplaceTranslation/MarketplaceTranslateToggle';
 import { Pagination } from '../common/Pagination';
 import { EntityHeader, type EntityHeaderTagItem } from '../ui/EntityHeader/EntityHeader';
 import { PageCard } from '../ui/PageCard/PageCard';
@@ -247,6 +248,8 @@ function InstalledAppDetailPage({ app, state, onBack, actions, memoryLabel }: {
 }) {
   const { t } = useTranslation();
   const { summary, introduction } = appDescriptionParts(app.description || '');
+  // Markdown introduction stays verbatim: the model can mangle its markup.
+  const summaryTranslation = useMarketplaceTranslation([summary]);
   return (
     <DetailPageShell backLabel={t('appMarket.backToMyApps')} onBack={onBack}>
       <EntityHeader
@@ -257,7 +260,7 @@ function InstalledAppDetailPage({ app, state, onBack, actions, memoryLabel }: {
         titleEnd={state !== 'stopped' ? <StateIcon state={state} label={t(`appMarket.states.${state}`)} /> : undefined}
         actions={actions}
       />
-      {summary && <p className="app-market-detail__description">{summary}</p>}
+      {summary && <p className="app-market-detail__description">{summaryTranslation.t(summary)}</p>}
       {introduction && (
         <div className="app-market-detail__introduction" data-testid="app-market-detail-introduction">
           <ReactMarkdown
@@ -376,6 +379,10 @@ export function AppMarketPanel({
   // Display metadata only: identifiers, versions and links stay verbatim.
   const appTranslation = useMarketplaceTranslation(
     marketApps.flatMap((app) => [app.display_name, app.short_desc ?? '']),
+  );
+  // The installed list is user-facing too, so the same switch covers it.
+  const installedTranslation = useMarketplaceTranslation(
+    apps.map((app) => appDescriptionParts(app.description || '').summary),
   );
   const [marketState, setMarketState] = useState<LoadState>('loading');
   const [installJob, setInstallJob] = useState<{ jobId: string; assetId: string; phase: string } | null>(null);
@@ -1216,6 +1223,8 @@ export function AppMarketPanel({
               onReselect={activeApp ? selectTab : undefined}
             />
             <div className="ml-auto flex flex-wrap items-center justify-end gap-3" data-testid="app-market-toolbar-actions">
+              {/* Same control, same position as the Skills and Experts toolbars. */}
+              <MarketplaceTranslateToggle testId="app-market-translate-toggle" />
               <PageToolbarSearch
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -1406,7 +1415,7 @@ export function AppMarketPanel({
                     ...(memoryLabel ? [memoryLabel] : []),
                     ...(missing ? [t('appMarket.workDirMissing')] : []),
                   ]}
-                  description={appDescriptionParts(app.description || '').summary}
+                  description={installedTranslation.t(appDescriptionParts(app.description || '').summary)}
                   titleEnd={state !== 'stopped' ? <StateIcon state={state} label={t(`appMarket.states.${state}`)} /> : undefined}
                   onClick={() => {
                     if (!missing && state === 'running' && instance?.url) void showApplication(app, instance);

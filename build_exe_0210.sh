@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the WorkSwarm 0.2.10-local Windows installer exe.
+# Build the WorkSwarm 0.2.10-h1 Windows installer exe.
 # NOSIGN=1: no code-signing certificate available on this machine; matches
 # the previous local 0.2.9 build (dist/WorkSwarm-0.2.9-windows.exe).
 cd "C:/Users/h00569653/Desktop/Work/jiuwenSrc" || exit 1

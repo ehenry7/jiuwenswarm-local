@@ -155,3 +155,22 @@ python -m jiuwenswarm.app
 原生 Provider 通过 `configOptions` 公布当前模型的思考档位。所选档位应用于当前 ACP 连接的后续提示，选择「默认」可恢复模型原有配置。AgentServer 需要运行包含此功能的 JiuwenSwarm 版本。
 
 Multica MCP 配置中，`type: "http"` 使用 Streamable HTTP，`type: "sse"` 使用 SSE。请填写服务地址，按需添加请求头。本地 ACP 进程为会话建立这些连接，并在加载会话时根据本次下发的 MCP 配置重新连接。
+
+## 自动发现 CodeAgent CLI
+
+CodeAgent CLI 是兼容 Claude Code 的命令行编码助手，自身也提供 ACP 服务（`codeagent --acp`）。JiuwenSwarm 会在 `PATH` 及默认安装目录中查找它：
+
+- Windows：`%ProgramFiles%\CodeAgentCLI\codeagent.bat`、`%ProgramFiles(x86)%\CodeAgentCLI\codeagent.bat`、`%LOCALAPPDATA%\Programs\CodeAgentCLI\codeagent.bat`
+- Linux / macOS：`PATH` 中的 `codeagent`、`/opt/CodeAgentCLI/codeagent`、`/usr/local/bin/codeagent`、`~/.local/bin/codeagent`
+
+找到后，会向内存中的配置注入 `acp_agents.codeagent`（`command` + `args: ["--acp"]`）。此时无需手写 `config.yaml`，`acp_chat` 工具即可注册，调用时传入 `agent="codeagent"`。
+
+自动发现只影响运行时视图：不会改写 `config.yaml`，显式配置的 `acp_agents.codeagent` 优先。需要在 `config.yaml` 中设置 `acp_autodetect: false`，或设置环境变量 `JIUWENSWARM_ACP_AUTODETECT=0`，才能关闭自动发现。检测结果在每个进程中只解析一次，安装或卸载 CLI 后请重启服务。
+
+在终端中验证：
+
+```bash
+jiuwenswarm-acp-chat codeagent "Reply with exactly one word: PONG"
+```
+
+该 profile 与 **设置 → Agent → 外部 CLI Agent** 中的 Claude、Codex 条目相互独立，后者由各自的 SDK 驱动。

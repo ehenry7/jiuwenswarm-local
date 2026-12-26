@@ -24,6 +24,7 @@ from openjiuwen.harness.tools.shell.bash import BashTool
 from jiuwenswarm.server.jiuwenmate.models import PersistentAgentError
 from jiuwenswarm.server.jiuwenmate.lark_cli_runtime import _kill_children, _stop_process
 from jiuwenswarm.server.jiuwenmate.cli_group_commands import UnsafeGroupRead, parse_group_read
+from jiuwenswarm.server.runtime.shell_policy import ShellRoutingMixin
 from jiuwenswarm.agents.harness.common.prompt.shell_environment import (
     build_shell_environment_prompt, get_shell_capabilities,
 )
@@ -230,7 +231,7 @@ async def close_bash_runtime(context) -> None:
         consume_shell_session_cancelled(key)
 
 
-class _OwnedShell(ShellOperation):
+class _OwnedShell(ShellRoutingMixin, ShellOperation):
     def __init__(self, config):
         super().__init__("shell", OperationMode.LOCAL, "JiuwenMate Invocation shell", config)
         self.processes = []

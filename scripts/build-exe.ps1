@@ -335,7 +335,7 @@ $BuildConfigJson = uv run --no-project --python 3.11 python `
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $BuildConfig = $BuildConfigJson | ConvertFrom-Json
 $BuildDisplayName = [string]$BuildConfig.display_name
-# Display form (e.g. "0.2.10-local"); canonical PEP 440 form is $BuildConfig.version.
+# Display form (e.g. "0.2.10-h1"); canonical PEP 440 form is $BuildConfig.version.
 $BuildVersion = [string]$BuildConfig.display_version
 $BuildExecutableNameWindows = [string]$BuildConfig.executable_name_windows
 $BuildDistDirName = [string]$BuildConfig.dist_dir_name

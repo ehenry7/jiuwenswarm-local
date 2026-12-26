@@ -374,6 +374,12 @@ def get_config():
     # resolve_env_vars 和 _normalize_config 只操作内存数据，在锁外执行以缩短锁持有时间
     config_base = resolve_env_vars(config_base)
     _normalize_config(config_base)
+    # Runtime-only: publish a locally installed CodeAgent CLI as an ACP profile
+    # so acp_chat lights up without a hand-written acp_agents entry. The user's
+    # file is untouched because writes go through get_config_raw, not this view.
+    from jiuwenswarm.common.acp_autodetect import apply_auto_detected_acp_agents
+
+    apply_auto_detected_acp_agents(config_base)
 
     if is_agentos_runtime():
         for section, env_key in (

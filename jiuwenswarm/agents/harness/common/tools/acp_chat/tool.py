@@ -28,12 +28,16 @@ def _profile_lock(name: str) -> asyncio.Lock:
 def _load_profile(agent: str) -> dict[str, Any]:
     cfg = get_config()
     agents = cfg.get("acp_agents")
-    if not isinstance(agents, dict):
-        raise ValueError("config has no acp_agents mapping")
+    if not isinstance(agents, dict) or not agents:
+        raise ValueError(
+            "config has no acp_agents profiles and no CodeAgent CLI was detected; "
+            "define them under acp_agents in config.yaml"
+        )
     spec = agents.get(str(agent).strip())
     if not isinstance(spec, dict):
+        available = ", ".join(sorted(agents)) or "none"
         raise ValueError(
-            f"unknown acp_agents profile {agent!r}; define it under acp_agents in config.yaml"
+            f"unknown acp_agents profile {agent!r}; available profiles: {available}"
         )
     return spec
 
@@ -96,7 +100,8 @@ async def _get_or_create_client(profile: str, new_session: bool) -> AcpStdioClie
     description=(
         "Send a user message to an external ACP-compatible agent subprocess defined in "
         "config.yaml under acp_agents.<name> (command + args). Use for Codex CLI, Gemini CLI, "
-        "or any other stdio ACP agent. Parameter agent is the profile key, message is the prompt. "
+        "or any other stdio ACP agent. An installed CodeAgent CLI is exposed automatically as "
+        "the 'codeagent' profile. Parameter agent is the profile key, message is the prompt. "
         "Set new_session=true to restart the subprocess and ACP session for that profile."
     ),
 )

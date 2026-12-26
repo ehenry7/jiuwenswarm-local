@@ -9,6 +9,7 @@ import { CategoryTabs, EmptyState, PageCard } from '../ui';
 // 深引入而非 ../ui barrel：本组件被 agent-management-layout 测试以 esbuild 独立打包
 import { LoadingSpinner } from '../ui/LoadingSpinner/LoadingSpinner';
 import { useAdaptiveTooltip } from '../../hooks/useAdaptiveTooltip';
+import { useMarketplaceTranslation } from '../../features/marketplaceTranslation/useMarketplaceTranslation';
 import ReminderIcon from '../../assets/agent-management/remind.svg?react';
 
 /** 首批渲染数量；触底后每批追加同数量（目录由 listCatalog 一次性载入内存，这里做增量展示）。 */
@@ -68,6 +69,20 @@ export function CatalogPage({
   const pageItems = items.slice(0, visibleCount);
   const isEmpty = status === 'success' && totalItems === 0;
   const hasQuery = query.trim().length > 0 || Boolean(category) || installation !== 'all';
+
+  // 广场卡片来自 Hub，显示名/简介/标签可能是中文；翻译开关打开后按缓存渲染译文。
+  // 去重并限流，避免整页文案超出单次请求上限（后端 MAX_ITEMS = 400）。
+  const translationTexts: string[] = [];
+  const seenTexts = new Set<string>();
+  for (const item of pageItems) {
+    for (const value of [item.displayName, item.description || '', ...item.tags.map((tag) => tag.label)]) {
+      if (value && value.length > 1 && !seenTexts.has(value)) {
+        seenTexts.add(value);
+        translationTexts.push(value);
+      }
+    }
+  }
+  const { t: translateText } = useMarketplaceTranslation(translationTexts.slice(0, 300));
 
   // 切换作用域/分类/搜索词/安装态筛选后回到首批（父组件按这些条件重建 items 数组，
   // 依赖 items 即可覆盖全部筛选路径），与 GroupCatalogPage 的重置行为一致
@@ -192,13 +207,14 @@ export function CatalogPage({
               {pageItems.map((item) => {
                 const isBusy = busyIds.has(item.id);
                 const avatarUrl = getAgentAvatarUrl(item);
-                const description = item.description || t('agentManagement.unknownDescription');
+                const title = translateText(item.displayName);
+                const description = translateText(item.description) || t('agentManagement.unknownDescription');
                 const needsConnection = item.installed && item.connectionState !== 'connected';
 
-                const avatar = { name: item.displayName, iconUrl: avatarUrl, testId: 'agent-management-card-avatar' };
+                const avatar = { name: title, iconUrl: avatarUrl, testId: 'agent-management-card-avatar' };
 
                 const labelTags: string[] | undefined = item.tags.length > 0
-                  ? item.tags.map(tg => tg.label)
+                  ? item.tags.map(tg => translateText(tg.label))
                   : undefined;
 
                 const defaultButton = item.installed
@@ -226,7 +242,7 @@ export function CatalogPage({
                     variant={item.id}
                     onClick={() => onOpen(item.id)}
                     avatar={avatar}
-                    title={item.displayName}
+                    title={title}
                     titleEnd={
                       scope === 'mine' && item.updateAvailable ? (
                         <UpdateBadge label={t('agentManagement.states.newVersion')} />
